@@ -145,8 +145,8 @@ const WORLDS=[
 ];
 let WI=0,unlock=0;try{WI=+localStorage.getItem('patili3d-world')||0;unlock=+localStorage.getItem('patili3d-unlock')||0}catch(e){}
 {const m=/dunya-(\d)/.exec(location.hash);if(m)WI=+m[1]-1}
-WI=clamp(WI|0,0,3);unlock=Math.max(unlock|0,WI);const WD=WORLDS[WI],PATHS=WD.P;
-function goWorld(i){try{localStorage.setItem('patili3d-world',i);localStorage.setItem('patili3d-unlock',Math.max(unlock,i))}catch(e){}location.hash='dunya-'+(i+1);location.reload()}
+WI=clamp(WI|0,0,3);unlock=Math.max(unlock|0,WI);const realUnlock=unlock;let TEST=/[?&]test=(true|1)/.test(location.search);try{TEST=TEST||((JSON.parse(localStorage.getItem('patili3d-cat')||'{}').n||'').toLocaleLowerCase('tr')==='testci')}catch(e){}if(TEST)unlock=3;const WD=WORLDS[WI],PATHS=WD.P;
+function goWorld(i){try{localStorage.setItem('patili3d-world',i);localStorage.setItem('patili3d-unlock',TEST?realUnlock:Math.max(realUnlock,i))}catch(e){}location.hash='dunya-'+(i+1);location.reload()}
 const WRM=WI===2?.65:1;
 const PADS_ON=[['trap',.2,0],['yarn',.28,1],['wall',.42,0],['water',.5,-1],['yarn',.58,-1],['cap',.68,1],['yarn',.8,1]];
 const HOUSE={x:0,z:-16.3};
@@ -490,7 +490,7 @@ function dawn(){
  perkPick(done,bonus,newPath);
 }
 function worldWin(bonus){S.paused=true;if(joy){joy.on=false;joyEl.style.display='none'}const nx=WORLDS[WI+1];
- try{localStorage.setItem('patili3d-unlock',Math.max(unlock,Math.min(3,WI+1)))}catch(e){}snd(523,.15,'triangle',.07);setTimeout(()=>snd(659,.15,'triangle',.07),150);setTimeout(()=>snd(784,.3,'triangle',.07),300);meow();
+ try{localStorage.setItem('patili3d-unlock',Math.max(realUnlock,Math.min(3,WI+1)))}catch(e){}snd(523,.15,'triangle',.07);setTimeout(()=>snd(659,.15,'triangle',.07),150);setTimeout(()=>snd(784,.3,'triangle',.07),300);meow();
  showOv(`<h2>${WD.n} kurtarıldı!</h2><p>${CN} 10 geceyi atlattı, ev ve içindekiler güvende. <b>+${bonus} altın</b></p>${nx?`<p>Yeni dünya açıldı: <b>${nx.n}</b>. Fareler orada daha kalabalık ve güçlü.</p><button class="big" id="nextw">${nx.n}'a git</button>`:`<p><b>Bütün dünyalar kurtarıldı!</b> ${CN} artık efsane bir kedi.</p>`}<p><button class="lnk" id="stay">Burada sonsuz gecelere devam et</button></p>`);
  if(nx)$('#nextw').onclick=()=>goWorld(WI+1);
  $('#stay').onclick=()=>{S.endless=true;hideOv();perkPick(10,bonus,false)}}
@@ -682,9 +682,9 @@ function stopPrev(){if(!PV)return;PV.on=false;try{PV.r.dispose();PV.r.forceConte
 $('#mu').onclick=()=>{initAudio();setMute(!muted)};setMute(muted);
 function intro(){
  showOv(`<h1>Patili Kale</h1><p><b>Gündüz hazırlan, gece evi farelere karşı koru!</b></p>
- <div class="cust"><label>Dünya</label><div class="acc" style="margin-bottom:6px">${WORLDS.map((w,i)=>`<button class="accb wb${i===WI?' on':''}" data-w="${i}" ${i>unlock?'disabled':''}>${w.n}${i>unlock?' · kilitli':''}</button>`).join('')}</div><canvas id="prev" width="192" height="192"></canvas><label>Kedinin adı<input id="cname" maxlength="12" value=""></label>
+ <div class="cust"><label>Dünya${TEST?' <b style="color:#d4561b">· TEST MODU</b>':''}</label><div class="acc" style="margin-bottom:6px">${WORLDS.map((w,i)=>`<button class="accb wb${i===WI?' on':''}" data-w="${i}" ${i>unlock?'disabled':''}>${w.n}${i>unlock?' · kilitli':''}</button>`).join('')}</div><canvas id="prev" width="192" height="192"></canvas><label>Kedinin adı<input id="cname" maxlength="12" value=""></label>
  <div class="sw">${COLS.map((c,i)=>`<button class="swb${i===cust.c?' on':''}" data-c="${i}" style="background:${c.css}" aria-label="${c.n}" title="${c.n}"></button>`).join('')}</div><div id="coln" style="font-size:13px;opacity:.8">${(COLS[cust.c]||COLS[0]).n}</div>
- <div class="acc">${ACC.map((a,i)=>`<button class="accb${i===cust.a?' on':''}" data-a="${i}" ${best<a.need?'disabled':''}>${a.n}${best<a.need?` · ${a.need}. gece rekoru`:''}</button>`).join('')}</div></div>
+ <div class="acc">${ACC.map((a,i)=>`<button class="accb${i===cust.a?' on':''}" data-a="${i}" ${(TEST?99:best)<a.need?'disabled':''}>${a.n}${(TEST?99:best)<a.need?` · ${a.need}. gece rekoru`:''}</button>`).join('')}</div></div>
  <ul><li>Ekranda parmağını sürükle: kahraman kedin yürür ve yakındaki fareleri pençeler.</li>
  <li>Yenilen farelerin düşürdüğü <b>altınları</b> topla.</li>
  <li>Yerdeki fiyatlı karelerin üstünde bir an dur: altınlar akar, <b>kule, kapı, tuzak, su fıskiyesi, kaptan kedi</b> yükselir. Tekrar durursan geliştirirsin.</li>
@@ -695,10 +695,10 @@ function intro(){
  <li>Evdekiler de yaklaşan farelere terlik fırlatır!</li>
  <li>Kırmızı tabelalar farelerin geleceği yolu gösterir.</li></ul>
  ${best?`<p class="sm">En iyi rekor: ${best} gece</p>`:''}<button class="big" id="start">Oyuna başla</button><p class="sm">Begüm için yapıldı</p>`);
- $('#cname').value=CN;startPrev();
+ $('#cname').value=CN;startPrev();$('#cname').oninput=e=>{const v=e.target.value.trim().toLocaleLowerCase('tr');if(v==='testci'&&!TEST){cust.n='testci';try{localStorage.setItem('patili3d-cat',JSON.stringify(cust))}catch(_){}location.reload()}};
  document.querySelectorAll('.wb').forEach(b=>b.onclick=()=>{const i=+b.dataset.w;if(b.disabled||i===WI)return;CN=($('#cname').value||'').trim().slice(0,12)||CN;cust.n=CN;try{localStorage.setItem('patili3d-cat',JSON.stringify(cust))}catch(e){}goWorld(i)});
  document.querySelectorAll('.swb').forEach(b=>b.onclick=()=>{cust.c=+b.dataset.c;const cn=document.getElementById('coln');if(cn)cn.textContent=COLS[cust.c].n;document.querySelectorAll('.swb').forEach(x=>x.classList.toggle('on',x===b));setHero();prevCat()});
- document.querySelectorAll('.accb').forEach(b=>b.onclick=()=>{if(b.disabled)return;cust.a=+b.dataset.a;document.querySelectorAll('.accb').forEach(x=>x.classList.toggle('on',x===b));setHero();prevCat()});
+ document.querySelectorAll('.accb[data-a]').forEach(b=>b.onclick=()=>{if(b.disabled)return;cust.a=+b.dataset.a;document.querySelectorAll('.accb[data-a]').forEach(x=>x.classList.toggle('on',x===b));setHero();prevCat()});
  $('#start').onclick=()=>{initAudio();CN=($('#cname').value||'').trim().slice(0,12)||'Pati';cust.n=CN;try{localStorage.setItem('patili3d-cat',JSON.stringify(cust))}catch(e){}stopPrev();for(const p of pads)padDraw(p);meow();started=true;hideOv();ui();toast(`${WD.n}: Gündüz! Altınlarla yerdeki karelere kule kur`)};
 }
 
