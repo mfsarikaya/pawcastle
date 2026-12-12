@@ -414,7 +414,20 @@ function drawSign(s){const c=s.userData.c,x=c.getContext('2d'),f=fontOk?"'Baloo 
 function snd(f,d=.08,type='square',v=.06,slide=0){if(muted||!AC)return;try{const t=AC.currentTime,o=AC.createOscillator(),gn=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(f*slide,t+d);gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(gn).connect(master);o.start(t);o.stop(t+d+.02)}catch(e){}}
 function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove('on'),2400)}
 
-function clearAll(){for(const a of[ens,projs,coins,parts,flyers])for(const o of a.splice(0)){scene.remove(o.m);if(o.bar)scene.remove(o.bar);if(o.mound)scene.remove(o.mound)}for(const c of caps.splice(0))scene.remove(c.m);for(const s of sold.splice(0)){scene.remove(s.m);scene.remove(s.bar)}
+const KITS=[],kitRingG=new THREE.RingGeometry(.55,.75,20);
+function kitClear(){for(const k of KITS.splice(0))scene.remove(k.g)}
+function kitSpawn(){kitClear();if(WI!==3)return;const n=S.night<4?2:S.night<8?3:4;let tries=0;
+ while(KITS.length<n&&tries++<200){const x=(Math.random()*2-1)*10.5,z=-6+Math.random()*26;
+  if(Math.hypot(x-HOUSE.x,z-HOUSE.z)<7||Math.hypot(x-S.hero.x,z-S.hero.z)<4)continue;if(pads.some(p=>Math.hypot(p.x-x,p.z-z)<1.8))continue;if(KITS.some(k=>Math.hypot(k.x-x,k.z-z)<4))continue;
+  const c=COLS[Math.floor(Math.random()*COLS.length)].o,g=makeCat(Object.assign({},c));g.scale.setScalar(.5);g.position.set(x,0,z);g.rotation.y=Math.random()*6;
+  const ring=new THREE.Mesh(kitRingG,new THREE.MeshBasicMaterial({color:0xffd24a,transparent:true,opacity:.8,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.y=.26;ring.renderOrder=4;g.add(ring);
+  scene.add(g);KITS.push({g,ring,x,z,st:0,t:Math.random()*6})}
+ if(KITS.length)setTimeout(()=>toast(`Sokakta ${KITS.length} yavru kedi var! Yanlarına git, eve kaçsınlar`),2600)}
+function kitStep(dt){const h=S.hero;for(let i=KITS.length-1;i>=0;i--){const k=KITS[i];k.t+=dt;
+ if(k.st===0){k.g.rotation.y+=Math.sin(k.t*2)*dt;k.ring.scale.setScalar(4+Math.sin(k.t*5)*.6);animCat(k.g,false,0,0);k.g.position.y=Math.abs(Math.sin(k.t*4))*.12;
+  if(!h.dead&&Math.hypot(h.x-k.x,h.z-k.z)<1.5){k.st=1;k.ring.visible=false;k.g.position.y=0;S.kits=(S.kits||0)+1;S.coins+=12;S.mod.atk*=1.03;meow();burst(k.x,.6,k.z,0xffd24a,8);toast(`Yavru kurtarıldı! +12 altın, ${CN} %3 güçlendi (${S.kits})`);ui()}}
+ else{const dx=HOUSE.x-k.x,dz=HOUSE.z+2.4-k.z,d=Math.hypot(dx,dz);k.w=(k.w||0)+dt*18;if(d<.5){scene.remove(k.g);KITS.splice(i,1);continue}const sp=Math.min(d,6*dt);k.x+=dx/d*sp;k.z+=dz/d*sp;k.g.position.set(k.x,0,k.z);k.g.rotation.y=Math.atan2(dx,dz);animCat(k.g,true,k.w,0)}}}
+function clearAll(){kitClear();for(const a of[ens,projs,coins,parts,flyers])for(const o of a.splice(0)){scene.remove(o.m);if(o.bar)scene.remove(o.bar);if(o.mound)scene.remove(o.mound)}for(const c of caps.splice(0))scene.remove(c.m);for(const s of sold.splice(0)){scene.remove(s.m);scene.remove(s.bar)}
  for(const p of pads){if(p.fixed)continue;if(p.g)scene.remove(p.g);p.g=null;p.lv=0;p.paid=0;p.lock=false;p.tx=p.x;p.tz=p.z;p.dec.scale.setScalar(1);p.dec.position.set(p.x,.1,p.z);if(p.bar)p.bar.visible=false}
  R.shadowMap.needsUpdate=true}
 function reset(){
@@ -422,7 +435,7 @@ function reset(){
  S={coins:80,night:1,phase:'day',dayT:45,house:{hp:500,max:500},hero:{x:0,z:-10.5,hp:120,max:120,lv:1,cd:0,rcd:0,ult:0,fury:0,dead:0,sw:0,w:0,ang:Math.PI},
   queue:[],spawnT:0,speed:1,paused:false,over:false,na:0,shake:0,kills:0,payT:0,perks:{},
   mod:{atk:1,gold:1,range:1,hp:1,spd:1,yarn:1,wall:1,sold:1,ult:1,bonus:0,water:1}};
- hero.scale.setScalar(1);hero.visible=true;for(const p of pads){p.paid=0;padDraw(p)}refreshPads();ui();
+ hero.scale.setScalar(1);hero.visible=true;for(const p of pads){p.paid=0;padDraw(p)}refreshPads();kitSpawn();ui();
 }
 function refreshPads(){for(const o of MH)o.g.visible=o.pa.open<=S.night;for(const p of pads){p.shown=p.open<=S.night;p.dec.visible=p.shown&&(p.type==='train'||p.lv<3)}
  signs.forEach((s,i)=>{const pa=paths[i],{p}=pathAt(pa,pa.len*.1);s.position.set(clamp(p.x,-11,11),3.4,clamp(p.z,-20,18));s.visible=pa.open<=S.night})}
@@ -448,7 +461,7 @@ function build(p,quiet){
 function destroyB(p){if(p.type==='wall')say('kapi');scene.remove(p.g);p.g=null;p.lv=0;p.tx=p.x;p.tz=p.z;p.dec.scale.setScalar(1);p.dec.position.set(p.x,.1,p.z);p.dec.visible=true;p.paid=0;padDraw(p);if(p.bar)p.bar.visible=false;burst(p.x,1,p.z,0x9a6a3e,18);R.shadowMap.needsUpdate=true;snd(110,.3,'sawtooth',.05,.5);toast(`${NM[p.type]} yıkıldı!`)}
 
 /* ---------- waves ---------- */
-function startNight(){
+function startNight(){if(KITS.some(k=>k.st===0)){toast('Kurtarılmayan yavrular saklandı');}for(let i=KITS.length-1;i>=0;i--)if(KITS[i].st===0){scene.remove(KITS[i].g);KITS.splice(i,1)}
  if(S.phase!=='day'||S.over)return;saveCk();S.phase='night';
  const n=S.night,act=paths.filter(p=>p.open<=n),cnt=8+n*6+WI*4+Math.max(0,n-5)*7+Math.max(0,n-8)*8,q=[];
  for(let i=0;i<cnt;i++){let t='mouse';const r=Math.random();if(n>=2&&r<.3)t='fast';if(n>=3&&r>.8)t='rat';if(n>=6&&r>.68)t='rat';if((n>=4||WI>0)&&r>.3&&r<.3+Math.min(.25,.05+n*.02))t='dig';q.push(t)}
@@ -485,7 +498,7 @@ function dawn(){
  snd(523,.15,'triangle',.06);setTimeout(()=>snd(784,.25,'triangle',.06),150);setTimeout(()=>say(S.night===11&&!S.endless?'zafer':'sabah'),300);
  const done=S.night;S.night++;S.phase='day';S.dayT=35;
  const newPath=paths.some(p=>p.open===S.night);
- refreshPads();for(const p of pads)padDraw(p);ui();
+ refreshPads();for(const p of pads)padDraw(p);kitSpawn();ui();
  if(done===10&&!S.endless){worldWin(bonus);return}
  perkPick(done,bonus,newPath);
 }
@@ -541,7 +554,7 @@ function bumpCoin(){const c=$('#coin');c.classList.remove('bump');void c.offsetW
 /* ---------- update ---------- */
 const keys={};let joy=null;
 function update(dt){
- const h=S.hero;S.shake=Math.max(0,S.shake-dt);
+ const h=S.hero;S.shake=Math.max(0,S.shake-dt);if(KITS.length)kitStep(dt);
  S.na+=((S.phase==='night'?1:S.dayT<6?.45*(1-S.dayT/6):0)-S.na)*Math.min(1,dt*1.2);
  if(!h.dead&&S.phase!=='day'&&!nearestE(h.x,h.z,4))h.hp=Math.min(h.max,h.hp+dt*5);
  if(S.phase==='day'){S.dayT-=dt;if(S.dayT<=0)startNight();if(!h.dead)h.hp=Math.min(h.max,h.hp+dt*15)}
