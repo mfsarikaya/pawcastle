@@ -46,8 +46,8 @@ button:focus-visible{outline:3px solid var(--gold);outline-offset:1px}
 .cust label{display:block;font-weight:800;font-size:14px}
 .cust input{width:100%;font:inherit;font-size:17px;font-weight:800;border:2px solid #e0b77a;border-radius:10px;padding:4px 10px;margin-top:2px;color:var(--wood);background:#fff}
 #prev{display:block;width:96px;height:96px;margin:0 auto}
-.sw{display:flex;gap:8px;justify-content:center;margin:6px 0}
-.swb{width:40px;height:40px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #e0b77a;cursor:pointer;padding:0}
+.sw{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
+.swb{width:36px;height:36px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px #e0b77a;cursor:pointer;padding:0}
 .swb.on{box-shadow:0 0 0 3px #d4561b}
 .acc{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .accb{border:0;border-radius:10px;background:#fff;font:inherit;font-size:13px;font-weight:800;color:var(--wood);padding:4px 10px;min-height:36px;cursor:pointer;box-shadow:0 0 0 2px #e0b77a}
@@ -236,25 +236,25 @@ const people=[];
 let T=0;
 function makeCat(o){
  const g=new THREE.Group(),b=new THREE.Group();g.add(b);
- part(b,'ico',o.body,[0,.62,0],[.42,.36,.58]);
- part(b,'ico',o.belly,[0,.5,.18],[.3,.22,.38]);
+ const fw=o.fat?1.25:1;part(b,'ico',o.body,[0,.62,0],[.42*fw,.36*(o.fat?1.12:1),.58]);
+ part(b,'ico',o.belly,[0,.5,.18],[.3*fw,.22,.38]);if(o.chest)part(b,'ico',o.belly,[0,.72,.42],[.24,.24,.16]);
  if(o.stripe)for(const z of[-.3,-.05,.2])part(b,'box',o.dark,[0,.95,z],[.5,.06,.1]);
  const head=new THREE.Group();head.position.set(0,1.05,.48);b.add(head);
  part(head,'ico',o.body,[0,0,0],[.38,.34,.34]);
  for(const sx of[-1,1]){part(head,'cone4',o.body,[sx*.2,.34,-.02],[.14,.28,.12],[0,Math.PI/4,sx*-.25]);part(head,'cone4',0xf6a5b5,[sx*.2,.32,.04],[.08,.18,.05],[0,Math.PI/4,sx*-.25])}
  part(head,'ico',o.muzzle||0xffffff,[0,-.1,.26],[.18,.12,.12]);
  part(head,'ico',0xe8798e,[0,-.04,.36],[.05,.04,.04]);
- for(const sx of[-1,1]){part(head,'ico',0x1e1a18,[sx*.14,.06,.28],[.065,.085,.04]);part(head,'ico',0xffffff,[sx*.14+.02,.09,.31],[.02,.02,.01])}
+ for(const sx of[-1,1]){part(head,'ico',0x1e1a18,[sx*.14,.06,.28],[.065,.085,.04]);part(head,'ico',0xffffff,[sx*.14+.02,.09,.31],[.02,.02,.01]);if(o.lids)part(head,'box',o.body,[sx*.14,.13,.3],[.16,.07,.06],[.25,0,0])}
  if(o.stripe)part(head,'box',o.dark,[0,.27,.05],[.08,.05,.25]);
  if(o.hat){part(head,'cyl',o.hatc||0x24427a,[0,.36,0],[.3,.06,.3]);part(head,'cyl',o.hatc||0x24427a,[0,.48,0],[.22,.22,.22]);part(head,'ico',0xffd24a,[0,.5,.22],[.06,.06,.03])}
  if(o.helm){part(head,'cyl',0x9aa3ad,[0,.27,0],[.36,.05,.36]);part(head,'cone',0x9aa3ad,[0,.42,0],[.32,.3,.32]);part(b,'cyl6',0x7a5131,[.4,.95,.15],[.03,1.3,.03]);part(b,'cone',0xc7ccd6,[.4,1.7,.15],[.07,.2,.07])}
  if(o.straw){part(head,'cyl',0xe8c860,[0,.3,0],[.52,.04,.52]);part(head,'cyl',0xe8c860,[0,.42,0],[.27,.22,.27]);part(head,'cyl',0xe5484d,[0,.36,0],[.28,.06,.28])}
  if(o.crown){part(head,'cyl',0xffd24a,[0,.38,0],[.22,.14,.22]);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;part(head,'cone',0xffd24a,[Math.cos(a)*.18,.53,Math.sin(a)*.18],[.06,.16,.06])}part(head,'ico',0xe5484d,[0,.4,.22],[.05,.05,.03])}
- if(o.bow){for(const sx of[-1,1])part(b,'cone4',0x3d7be0,[sx*.12,.9,.48],[.09,.16,.07],[0,0,sx*Math.PI/2]);part(b,'ico',0x2a5bc0,[0,.9,.5],[.06,.06,.05])}
- if(o.scarf){part(b,'cyl',o.scarf,[0,.88,.42],[.3,.1,.26]);g.userData.cape=part(b,'box',o.scarf,[0,.62,-.2],[.62,.5,.05],[-.5,0,0])}
+ if(o.bow){for(const sx of[-1,1])part(b,'cone4',0x2f8cff,[sx*.17,.76,.8],[.15,.24,.1],[0,0,sx*Math.PI/2]);part(b,'ico',0x1f5fd0,[0,.76,.84],[.09,.09,.07]);part(b,'cyl',0x1f5fd0,[0,.76,.6],[.34,.06,.3])}
+ if(o.scarf){part(b,'cyl',o.scarf,[0,.78,.5],[.36,.09,.3]);const cp=new THREE.Group();cp.position.set(0,1.0,.36);b.add(cp);part(cp,'box',o.scarf,[0,.02,-.46],[.92*fw,.05,.95]);part(cp,'box',0xb32630,[0,-.01,-.46],[.86*fw,.03,.9]);for(const sx of[-1,1])part(cp,'box',o.scarf,[sx*.47*fw,-.2,-.5],[.05,.42,.85]);part(cp,'ico',0xffd24a,[0,.06,.12],[.08,.08,.06]);g.userData.cape=cp}
  const tail=new THREE.Group();tail.position.set(0,.7,-.52);b.add(tail);
  part(tail,'cyl6',o.body,[0,.35,-.1],[.08,.75,.08],[-.3,0,0]);part(tail,'ico',o.dark,[0,.72,-.22],[.1,.12,.1]);
- const legs=[];for(const[x,z]of[[-.2,.3],[.2,.3],[-.2,-.28],[.2,-.28]])legs.push(part(b,'cyl6',o.dark,[x,.2,z],[.1,.4,.1]));
+ const legs=[];for(const[x,z]of[[-.2,.3],[.2,.3],[-.2,-.28],[.2,-.28]]){const l=part(b,'cyl6',o.dark,[x*fw,.2,z],[.1,.4,.1]);if(o.paw)part(l,'ico',o.paw,[0,-.42,.15],[1.4,.35,1.6]);legs.push(l)}
  blob(g,.6);
  const swipe=new THREE.Mesh(new THREE.TorusGeometry(1.1,.08,4,14,2.2),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9}));
  swipe.rotation.set(-Math.PI/2,0,0);swipe.position.y=.7;swipe.visible=false;g.add(swipe);
@@ -263,7 +263,7 @@ function makeCat(o){
 function animCat(g,moving,w,sw){
  const u=g.userData;u.legs.forEach((l,i)=>l.rotation.x=moving?Math.sin(w+((i===0||i===3)?0:Math.PI))*.7:0);
  u.b.position.y=moving?Math.abs(Math.sin(w))*.08:0;u.tail.rotation.z=Math.sin(T*3)*.35;u.head.rotation.x=Math.sin(T*2)*.04;
- if(u.cape)u.cape.rotation.x=-.5-(moving?.4+Math.sin(w*2)*.1:0);
+ if(u.cape)u.cape.rotation.x=moving?.28+Math.sin(w*2)*.1:-.04+Math.sin(T*1.5)*.03;
  u.swipe.visible=sw>0;if(sw>0){u.swipe.material.opacity=Math.min(1,sw*5);u.swipe.rotation.z=.4+(.2-sw)*6}
 }
 const HERO_O={body:0xf39a3e,dark:0xc96a1c,belly:0xffe2bf,stripe:1,scarf:0xe5484d};
@@ -399,7 +399,10 @@ const COLS=[
  {n:'Kara',css:'#2b2a33',o:{body:0x2b2a33,dark:0x16151b,belly:0x4a4850,muzzle:0x5a5862}},
  {n:'Pamuk',css:'#f4f1ea',o:{body:0xf4f1ea,dark:0xcfc6b8,belly:0xffffff}},
  {n:'Gri tekir',css:'#9aa3ad',o:{body:0x8d96a2,dark:0x56606c,belly:0xe8ecef,stripe:1}},
- {n:'Krem',css:'#f0d9b5',o:{body:0xf0d9b5,dark:0xb88a5a,belly:0xfff4e0,stripe:1}}];
+ {n:'Krem',css:'#f0d9b5',o:{body:0xf0d9b5,dark:0xb88a5a,belly:0xfff4e0,stripe:1}},
+ {n:'Tombul Tekir',css:'linear-gradient(135deg,#f08a1c 50%,#7a3a0c 50%)',o:{body:0xf08a1c,dark:0x8a430f,belly:0xffd59a,stripe:1,fat:1,lids:1,muzzle:0xffe7c2}},
+ {n:'Mavi Kır',css:'linear-gradient(135deg,#7f93ad 50%,#ffffff 50%)',o:{body:0x7f93ad,dark:0x5d6f88,belly:0xf4f4f4,muzzle:0xffffff,chest:1,paw:0xffffff}},
+ {n:'Smokin',css:'linear-gradient(135deg,#1c1b22 50%,#ffffff 50%)',o:{body:0x1c1b22,dark:0x1c1b22,belly:0xffffff,muzzle:0xffffff,chest:1,paw:0xffffff}}];
 const ACC=[{n:'Kırmızı pelerin',need:0,k:'scarf'},{n:'Mavi papyon',need:0,k:'bow'},{n:'Hasır şapka',need:3,k:'straw'},{n:'Altın taç',need:6,k:'crown'}];
 function heroOpts(){const o=Object.assign({},COLS[cust.c]?COLS[cust.c].o:COLS[0].o),a=ACC[cust.a]||ACC[0];if(a.k==='scarf')o.scarf=0xe5484d;else o[a.k]=1;return o}
 let hero=makeCat(heroOpts());scene.add(hero);hero.position.set(0,0,-10.5);
@@ -680,7 +683,7 @@ $('#mu').onclick=()=>{initAudio();setMute(!muted)};setMute(muted);
 function intro(){
  showOv(`<h1>Patili Kale</h1><p><b>Gündüz hazırlan, gece evi farelere karşı koru!</b></p>
  <div class="cust"><label>Dünya</label><div class="acc" style="margin-bottom:6px">${WORLDS.map((w,i)=>`<button class="accb wb${i===WI?' on':''}" data-w="${i}" ${i>unlock?'disabled':''}>${w.n}${i>unlock?' · kilitli':''}</button>`).join('')}</div><canvas id="prev" width="192" height="192"></canvas><label>Kedinin adı<input id="cname" maxlength="12" value=""></label>
- <div class="sw">${COLS.map((c,i)=>`<button class="swb${i===cust.c?' on':''}" data-c="${i}" style="background:${c.css}" aria-label="${c.n}"></button>`).join('')}</div>
+ <div class="sw">${COLS.map((c,i)=>`<button class="swb${i===cust.c?' on':''}" data-c="${i}" style="background:${c.css}" aria-label="${c.n}" title="${c.n}"></button>`).join('')}</div><div id="coln" style="font-size:13px;opacity:.8">${(COLS[cust.c]||COLS[0]).n}</div>
  <div class="acc">${ACC.map((a,i)=>`<button class="accb${i===cust.a?' on':''}" data-a="${i}" ${best<a.need?'disabled':''}>${a.n}${best<a.need?` · ${a.need}. gece rekoru`:''}</button>`).join('')}</div></div>
  <ul><li>Ekranda parmağını sürükle: kahraman kedin yürür ve yakındaki fareleri pençeler.</li>
  <li>Yenilen farelerin düşürdüğü <b>altınları</b> topla.</li>
@@ -694,7 +697,7 @@ function intro(){
  ${best?`<p class="sm">En iyi rekor: ${best} gece</p>`:''}<button class="big" id="start">Oyuna başla</button><p class="sm">Begüm için yapıldı</p>`);
  $('#cname').value=CN;startPrev();
  document.querySelectorAll('.wb').forEach(b=>b.onclick=()=>{const i=+b.dataset.w;if(b.disabled||i===WI)return;CN=($('#cname').value||'').trim().slice(0,12)||CN;cust.n=CN;try{localStorage.setItem('patili3d-cat',JSON.stringify(cust))}catch(e){}goWorld(i)});
- document.querySelectorAll('.swb').forEach(b=>b.onclick=()=>{cust.c=+b.dataset.c;document.querySelectorAll('.swb').forEach(x=>x.classList.toggle('on',x===b));setHero();prevCat()});
+ document.querySelectorAll('.swb').forEach(b=>b.onclick=()=>{cust.c=+b.dataset.c;const cn=document.getElementById('coln');if(cn)cn.textContent=COLS[cust.c].n;document.querySelectorAll('.swb').forEach(x=>x.classList.toggle('on',x===b));setHero();prevCat()});
  document.querySelectorAll('.accb').forEach(b=>b.onclick=()=>{if(b.disabled)return;cust.a=+b.dataset.a;document.querySelectorAll('.accb').forEach(x=>x.classList.toggle('on',x===b));setHero();prevCat()});
  $('#start').onclick=()=>{initAudio();CN=($('#cname').value||'').trim().slice(0,12)||'Pati';cust.n=CN;try{localStorage.setItem('patili3d-cat',JSON.stringify(cust))}catch(e){}stopPrev();for(const p of pads)padDraw(p);meow();started=true;hideOv();ui();toast(`${WD.n}: Gündüz! Altınlarla yerdeki karelere kule kur`)};
 }
