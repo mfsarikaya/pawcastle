@@ -419,7 +419,7 @@ function refreshPads(){for(const p of pads){p.shown=p.open<=S.night;p.dec.visibl
 const heroMax=()=>(120+30*(S.hero.lv-1))*S.mod.hp;
 const soldMax=()=>barrPad&&barrPad.lv?ST.barr.hp[barrPad.lv-1]*S.mod.sold:60;
 function addSoldier(){const m=makeCat(SOLD_O);m.scale.setScalar(.8);const x=barrPad.x,z=barrPad.z+1.3;m.position.set(x,0,z);scene.add(m);sold.push({m,x,z,hp:soldMax(),dead:0,cd:0,sw:0,w:0,ang:0,bar:mkBar(.8,0x7cc35a)})}
-function build(p){
+function build(p,quiet){
  if(p.type==='train'){S.hero.lv++;S.hero.max=heroMax();S.hero.hp=S.hero.max;meow();toast(`${CN} ${S.hero.lv}. seviye! Pençeleri daha güçlü`);burst(S.hero.x,1.5,S.hero.z,0xffd24a,14);padDraw(p);snd(523,.1,'triangle',.06);setTimeout(()=>snd(784,.2,'triangle',.06),120);return}
  p.lv++;if(p.g)scene.remove(p.g);p.g=makeB(p.type,p.lv);p.g.position.set(p.x,0,p.z);
  if(p.type==='wall'||p.type==='trap')p.g.rotation.y=p.ang;
@@ -432,24 +432,25 @@ function build(p){
   while(caps.filter(c=>c.p===p).length<p.lv){const k=caps.filter(c=>c.p===p).length,ox=k%2?-1:1,hx=p.x+ox,hz=p.z+.7;const m=makeCat(SOLD_O);m.scale.setScalar(.72);m.position.set(hx,0,hz);scene.add(m);caps.push({m,p,x:hx,z:hz,hx,hz,cd:0,sw:0,w:0,ang:0,minor:1})}}
  if(p.type==='barr'){while(sold.length<ST.barr.n[p.lv-1])addSoldier();for(const s of sold)if(!s.dead)s.hp=soldMax()}
  p.dec.position.set(p.tx,.07,p.tz);p.dec.scale.setScalar(.8);p.paid=0;padDraw(p);p.dec.visible=p.lv<3;
- burst(p.x,1,p.z,0xfff3dc,16);R.shadowMap.needsUpdate=true;snd(392,.1,'triangle',.06);setTimeout(()=>snd(587,.12,'triangle',.06),90);
+ R.shadowMap.needsUpdate=true;if(quiet)return;burst(p.x,1,p.z,0xfff3dc,16);snd(392,.1,'triangle',.06);setTimeout(()=>snd(587,.12,'triangle',.06),90);
  if(p.lv===1)meow();toast(p.lv===1?`${NM[p.type]} kuruldu!`:`${NM[p.type]} ${p.lv}. seviye oldu!`);
 }
 function destroyB(p){scene.remove(p.g);p.g=null;p.lv=0;p.tx=p.x;p.tz=p.z;p.dec.scale.setScalar(1);p.dec.position.set(p.x,.07,p.z);p.dec.visible=true;p.paid=0;padDraw(p);if(p.bar)p.bar.visible=false;burst(p.x,1,p.z,0x9a6a3e,18);R.shadowMap.needsUpdate=true;snd(110,.3,'sawtooth',.05,.5);toast(`${NM[p.type]} yıkıldı!`)}
 
 /* ---------- waves ---------- */
 function startNight(){
- if(S.phase!=='day'||S.over)return;S.phase='night';
- const n=S.night,act=paths.filter(p=>p.open<=n),cnt=8+n*6+WI*4+Math.max(0,n-6)*3,q=[];
+ if(S.phase!=='day'||S.over)return;saveCk();S.phase='night';
+ const n=S.night,act=paths.filter(p=>p.open<=n),cnt=8+n*6+WI*4+Math.max(0,n-5)*7+Math.max(0,n-8)*8,q=[];
  for(let i=0;i<cnt;i++){let t='mouse';const r=Math.random();if(n>=2&&r<.3)t='fast';if(n>=3&&r>.8)t='rat';if(n>=6&&r>.68)t='rat';if((n>=4||WI>0)&&r>.3&&r<.3+Math.min(.25,.05+n*.02))t='dig';q.push(t)}
  if(n%3===0&&n%5!==0)for(let i=0;i<1+WI;i++)q.push('rat','rat','rat');
  if(n===4&&WI===0)setTimeout(()=>toast('Dikkat: kazıcı fareler kapıların altından geçer!'),1800);
- if(n%5===0)for(let i=0;i<n/5;i++)q.push('boss');
- let gi=0;S.queue=[];while(q.length){const grp=q.splice(0,4+Math.floor(Math.random()*5)),pa=act[gi++%act.length];grp.forEach((t,j)=>S.queue.push({t,pa,d:j?.35:2.2}))}
- S.spawnT=1;toast(n%5===0?`${n}. gece: Fare Kral geliyor!`:`${n}. gece başladı! Fareler yolda`);snd(220,.6,'sawtooth',.05,.5);ui();
+ if(n%5===0)for(let i=0;i<n/5+(n>=10?1+WI:0);i++)q.push('boss');
+ if(n>=7)for(let i=0;i<n-6;i++)q.push('rat','dig');
+ let gi=0;S.queue=[];while(q.length){const grp=q.splice(0,4+Math.floor(Math.random()*5)),pa=act[gi++%act.length];grp.forEach((t,j)=>S.queue.push({t,pa,d:j?Math.max(.2,.35-n*.012):Math.max(.6,2.2-n*.17)}))}
+ S.spawnT=1;toast(n===10&&!S.endless?'Son gece! Fare Kral ordusuyla geliyor!':n%5===0?`${n}. gece: Fare Kral geliyor!`:`${n}. gece başladı! Fareler yolda`);snd(220,.6,'sawtooth',.05,.5);ui();
 }
 function spawn(q){
- const d=E[q.t],m=makeMouse(q.t);scene.add(m);const n=S.night,hp=d.hp*(1+.22*(n-1))*(1+.4*WI);
+ const d=E[q.t],m=makeMouse(q.t);scene.add(m);const n=S.night,hp=d.hp*(1+.22*(n-1))*(1+.4*WI)*(n>6?1+.15*(n-6):1);
  ens.push({m,k:q.t,pa:q.pa,s:0,lane:(Math.random()-.5)*1.5,hp,max:hp,dm:d.dmg*(1+.08*(n-1))*(1+.2*WI),sl:0,w:Math.random()*6,hitT:0,x:0,z:0,bar:q.t==='boss'?mkBar(1.6,0xc86bff):null});
 }
 function dawn(){
@@ -481,10 +482,15 @@ function perkPick(done,bonus,newPath){
 }
 function applyMods(){const h=S.hero,old=h.max;h.max=heroMax();h.hp=Math.min(h.max,h.hp+Math.max(0,h.max-old));
  for(const p of pads)if(p.type==='wall'&&p.g){p.max=ST.wall.hp[p.lv-1]*S.mod.wall;p.hp=p.max}}
+let CK=null;
+function saveCk(){CK={coins:Math.floor(S.coins),night:S.night,house:S.house.max,hp:Math.max(S.house.hp,S.house.max*.6),hlv:S.hero.lv,mod:JSON.parse(JSON.stringify(S.mod)),perks:Object.assign({},S.perks),endless:!!S.endless,kills:S.kills,pads:pads.map(p=>p.type==='train'?0:p.lv)}}
+function loadCk(){const c=CK;reset();S.night=c.night;S.coins=c.coins+Math.round(40+c.night*15);S.mod=c.mod;S.perks=c.perks;S.endless=c.endless;S.kills=c.kills;S.hero.lv=c.hlv;S.house.max=c.house;S.house.hp=c.hp;
+ pads.forEach((p,i)=>{for(let k=0;k<c.pads[i];k++)build(p,1)});S.hero.max=heroMax();S.hero.hp=S.hero.max;S.dayT=40;refreshPads();for(const p of pads)padDraw(p);R.shadowMap.needsUpdate=true;ui();
+ setTimeout(()=>toast(`${S.night}. gecenin başından devam! +${Math.round(40+c.night*15)} yedek altın`),50)}
 function gameOver(){
  S.over=true;S.house.hp=0;ui();snd(180,.8,'sawtooth',.06,.3);
- showOv(`<h2>Fareler eve girdi!</h2><p><b>${S.night-1}</b> gece dayandın, <b>${S.kills}</b> fare kovaladın.</p><p class="sm">En iyi: ${best} gece</p><button class="big" id="again">Yeniden oyna</button>`);
- $('#again').onclick=()=>{reset();hideOv()};
+ showOv(`<h2>Fareler eve girdi!</h2><p><b>${S.night-1}</b> gece dayandın, <b>${S.kills}</b> fare kovaladın.</p><p class="sm">En iyi: ${best} gece</p>${CK&&CK.night>1?`<button class="big" id="cont2">${CK.night}. geceden devam et</button><p class="sm">Kurduğun her şey yerinde, üstüne yedek altın da var.</p>`:''}<p><button class="${CK&&CK.night>1?'lnk':'big'}" id="again">En baştan başla</button></p>`);
+ $('#again').onclick=()=>{CK=null;reset();hideOv()};if($('#cont2'))$('#cont2').onclick=()=>{loadCk();hideOv()};
 }
 
 /* ---------- fx ---------- */
