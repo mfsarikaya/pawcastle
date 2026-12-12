@@ -251,7 +251,7 @@ function makeCat(o){
  if(o.straw){part(head,'cyl',0xe8c860,[0,.3,0],[.52,.04,.52]);part(head,'cyl',0xe8c860,[0,.42,0],[.27,.22,.27]);part(head,'cyl',0xe5484d,[0,.36,0],[.28,.06,.28])}
  if(o.crown){part(head,'cyl',0xffd24a,[0,.38,0],[.22,.14,.22]);for(let i=0;i<5;i++){const a=i/5*Math.PI*2;part(head,'cone',0xffd24a,[Math.cos(a)*.18,.53,Math.sin(a)*.18],[.06,.16,.06])}part(head,'ico',0xe5484d,[0,.4,.22],[.05,.05,.03])}
  if(o.bow){for(const sx of[-1,1])part(b,'cone4',0x2f8cff,[sx*.17,.76,.8],[.15,.24,.1],[0,0,sx*Math.PI/2]);part(b,'ico',0x1f5fd0,[0,.76,.84],[.09,.09,.07]);part(b,'cyl',0x1f5fd0,[0,.76,.6],[.34,.06,.3])}
- if(o.scarf){part(b,'cyl',o.scarf,[0,.78,.5],[.36,.09,.3]);const cp=new THREE.Group();cp.position.set(0,1.0,.36);b.add(cp);part(cp,'box',o.scarf,[0,.02,-.46],[.92*fw,.05,.95]);part(cp,'box',0xb32630,[0,-.01,-.46],[.86*fw,.03,.9]);for(const sx of[-1,1])part(cp,'box',o.scarf,[sx*.47*fw,-.2,-.5],[.05,.42,.85]);part(cp,'ico',0xffd24a,[0,.06,.12],[.08,.08,.06]);g.userData.cape=cp}
+ if(o.scarf){part(b,'cyl',o.scarf,[0,.78,.5],[.36,.09,.3]);const cp=new THREE.Group();cp.position.set(0,1.0,.36);b.add(cp);part(cp,'box',o.scarf,[0,.02,-.2],[.5*fw,.04,.45]);part(cp,'box',o.scarf,[0,.02,-.62],[.72*fw,.04,.42]);part(cp,'box',0xb32630,[0,0,-.42],[.6*fw,.03,.8]);part(cp,'ico',0xffd24a,[0,.06,.12],[.08,.08,.06]);g.userData.cape=cp}
  const tail=new THREE.Group();tail.position.set(0,.7,-.52);b.add(tail);
  part(tail,'cyl6',o.body,[0,.35,-.1],[.08,.75,.08],[-.3,0,0]);part(tail,'ico',o.dark,[0,.72,-.22],[.1,.12,.1]);
  const legs=[];for(const[x,z]of[[-.2,.3],[.2,.3],[-.2,-.28],[.2,-.28]]){const l=part(b,'cyl6',o.dark,[x*fw,.2,z],[.1,.4,.1]);if(o.paw)part(l,'ico',o.paw,[0,-.42,.15],[1.4,.35,1.6]);legs.push(l)}
